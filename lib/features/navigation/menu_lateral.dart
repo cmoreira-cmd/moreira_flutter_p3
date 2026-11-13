@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import '../layouts/presentation/llistat_llarg.dart';
-import '../layouts/presentation/llistat_curt.dart';
 import 'home_screen.dart';
-
+import 'perfil.dart';
 
 class SideNavScreen extends StatefulWidget {
   const SideNavScreen({super.key});
@@ -53,14 +52,12 @@ class _SideNavScreenState extends State<SideNavScreen> {
             ),
 
             ListTile(
-              leading: Icon(Icons.list),
-              title: Text("Llistat curt"),
+              leading: Icon(Icons.person),
+              title: Text("Perfil"),
               onTap: () {
                 Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) {
-                  return LlistatCurt();
-                }),
+                  context,
+                  MaterialPageRoute(builder: (context) => PerfilScreen()),
                 );
               },
             ),
@@ -76,10 +73,10 @@ class _SideNavScreenState extends State<SideNavScreen> {
                 );
               },
             ),
-
           ],
         ),
       ),
     );
   }
 }
+

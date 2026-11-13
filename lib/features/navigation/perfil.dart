@@ -1,0 +1,17 @@
+import 'package:flutter/material.dart';
+
+class PerfilScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Perfil"),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      ),
+      body: Center(
+        child: Text("Pantalla de perfil"),
+      ),
+    );
+  }
+  
+}
