@@ -12,7 +12,7 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
   final _formKey = GlobalKey<FormState>();
 
   bool _obscure = true;
-  static const _regions = ['Barcelona', 'Girona', 'Lleida', 'Tarragona'];
+  static const _languages = ['Català', 'Castellà', 'Anglès', 'Francès', 'Alemany'];
 
 
   String _savedName = '';
@@ -88,22 +88,6 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
               onSaved: (v) => _savedEmail = v ?? '',
             ),
 
-            const SizedBox(height: 12),
-            TextFormField(
-              decoration: const InputDecoration(
-                labelText: 'Notes (opcional)',
-                border: OutlineInputBorder(),
-                alignLabelWithHint: true,
-              ),
-              maxLines: 3,
-              validator: (v) {
-                if (v != null && v.length > 120) {
-                  return 'Màxim 120 caràcters.';
-                }
-                return null;
-              },
-              onSaved: (v) => _savedNotes = v ?? '',
-            ),
 
             const SizedBox(height: 16),
             TextFormField(
@@ -131,17 +115,17 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
             TextFormField(
               keyboardType: TextInputType.number,
               inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly, //import 'package:flutter/services.dart';
+                FilteringTextInputFormatter.digitsOnly,
               ],
-              maxLength: 6,
+              maxLength: 9,
               decoration: const InputDecoration(
-                labelText: 'Codi numèric (6 dígits)',
+                labelText: 'Tèlefon',
                 border: OutlineInputBorder(),
                 prefixText: '# ',
               ),
               validator: (v) {
-                if (v != null && v.length < 6) {
-                  return 'Cal introduir 6 dígits.';
+                if (v != null && v.length < 9) {
+                  return 'Cal introduir 9 dígits.';
                 }
                 return null;
               },
@@ -152,12 +136,12 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
 
            const SizedBox(height: 16),
             FormField<String>(
-              initialValue: null, // o bé "Tarragona" o bé _regions[0] o null si vols que no hi hagi cap valor inicial
+              initialValue: null, 
               validator: (v) => v == null ? 'Tria una regió.' : null,
               builder: (state) {
                 return InputDecorator(
                   decoration: InputDecoration(
-                    labelText: 'Regió',
+                    labelText: 'Idioma',
                     border: const OutlineInputBorder(),
                     errorText: state.errorText,
                   ),
@@ -167,7 +151,7 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
                       hint: const Text('Selecciona'),
                       value: state.value,
                       items: [
-                        for (final r in _regions)
+                        for (final r in _languages)
                           DropdownMenuItem(value: r, child: Text(r)),
                       ],
                       onChanged: state.didChange,
@@ -182,14 +166,12 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
             const SizedBox(height: 12),
             FormField<bool>(
               initialValue: false,
-              validator: (v) =>
-                  v == true ? null : 'Cal confirmar les condicions.',
               builder: (state) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CheckboxListTile(
-                      title: const Text('Accepto el tractament de dades'),
+                      title: const Text('Vull rebre informació per email.'),
                       value: state.value ?? false,
                       onChanged: (b) => state.didChange(b ?? false),
                       controlAffinity: ListTileControlAffinity.leading,
@@ -208,13 +190,12 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
                   ],
                 );
               },
-              onSaved: (v) => _savedCondicions = v == true ? 'Sí' : 'No',
             ),
 
             const SizedBox(height: 20),
             FilledButton(
               onPressed: _submit,
-              child: const Text('Validar i desar (onSaved)'),
+              child: const Text('Confirmar canvis'),
             ),
 
 
