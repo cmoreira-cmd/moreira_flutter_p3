@@ -10,7 +10,7 @@ class Principal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Carregant dades...')),
+      appBar: AppBar(title: Text('Carregant dades...'), backgroundColor: Theme.of(context).colorScheme.inversePrimary),
       body: Column(
         children: [
           ElevatedButton(
