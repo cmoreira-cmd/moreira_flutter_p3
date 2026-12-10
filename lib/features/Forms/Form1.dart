@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FormValidationScreen extends StatefulWidget {
   const FormValidationScreen({super.key});
@@ -11,17 +12,39 @@ class FormValidationScreen extends StatefulWidget {
 class _FormValidationScreenState extends State<FormValidationScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  bool _loading = true;
+
+@override
+void initState() {
+  super.initState();
+  _loadPreferences();
+}
+
+void _loadPreferences() {
+  SharedPreferences.getInstance().then((prefs) {
+    if (!mounted) return;
+    setState(() {
+      _savedName = prefs.getString('nom') ?? '';
+      _savedEmail = prefs.getString('correu') ?? '';
+      _savedContrasenya = prefs.getString('contrasenya') ?? '';
+      _savedCodi = prefs.getString('telefon') ?? '';
+      _savedIdioma = prefs.getString('idioma') ?? '';
+      _savedInfo = prefs.getBool('rebreInfo') ?? false;
+      _loading = false;
+    });
+  });
+}
+
   bool _obscure = true;
   static const _languages = ['Català', 'Castellà', 'Anglès', 'Francès', 'Alemany'];
 
 
   String _savedName = '';
   String _savedEmail = '';
-  String _savedNotes = '';
   String _savedContrasenya = '';
   String _savedCodi = '';
-  String _savedRegio = '';
-  String _savedCondicions = '';
+  String _savedIdioma = '';
+  bool _savedInfo = false;
 
   String _savedSummary = '';
 
@@ -29,30 +52,42 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
     final form = _formKey.currentState!;
     if (!form.validate()) return;
     form.save();
+
+    // CANVI: desar els valors
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setString('nom', _savedName);
+      prefs.setString('correu', _savedEmail);
+      prefs.setString('contrasenya', _savedContrasenya);
+      prefs.setString('telefon', _savedCodi);
+      prefs.setString('idioma', _savedIdioma);
+      prefs.setBool('rebreInfo', _savedInfo);
+    });
+
     setState(() {
       _savedSummary =
           ' \nNom: ${_savedName.trim()} '
           '\nEmail: ${_savedEmail.trim()}'
-          '${_savedNotes.trim().isNotEmpty ? '\nNotes: ${_savedNotes.trim()}' : ''}'
-          '${_savedRegio.isNotEmpty ? '\nRegió: $_savedRegio' : ''}'
+          '${_savedIdioma.isNotEmpty ? '\nIdioma: $_savedIdioma' : ''}'
           '${_savedContrasenya.isNotEmpty ? '\nContrasenya: $_savedContrasenya' : ''}'
           '${_savedCodi.isNotEmpty ? '\nCodi: $_savedCodi' : ''}'
-          '${_savedCondicions.isNotEmpty ? '\nCondició: $_savedCondicions' : ''}';
+          '${_savedInfo ? '\nInformació: Sí' : '\nInformació: No'}';
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Form i validadors')),
-      body: Form(
+      appBar: AppBar(title: const Text('Perfil'), backgroundColor: Theme.of(context).colorScheme.inversePrimary),
+      body: _loading ? const Center(child: CircularProgressIndicator()) : Form(
         key: _formKey,
-        //autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
+          child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 20),
             TextFormField(
+              initialValue: _savedName,
               decoration: const InputDecoration(
                 labelText: 'Nom',
                 border: OutlineInputBorder(),
@@ -62,8 +97,8 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
                 if (v == null || v.trim().isEmpty) {
                   return 'El nom és obligatori.';
                 }
-                if (v.trim().length < 2) {
-                  return 'Massa curt (mín. 2 caràcters).';
+                if (v.trim().length < 5) {
+                  return 'Massa curt (mín. 5 caràcters).';
                 }
                 return null;
               },
@@ -71,6 +106,7 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
             ),
             const SizedBox(height: 12),
             TextFormField(
+              initialValue: _savedEmail,
               decoration: const InputDecoration(
                 labelText: 'Correu',
                 border: OutlineInputBorder(),
@@ -91,6 +127,7 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
 
             const SizedBox(height: 16),
             TextFormField(
+              initialValue: _savedContrasenya,
               obscureText: _obscure,
               decoration: InputDecoration(
                 labelText: 'Contrasenya',
@@ -103,8 +140,8 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
                 ),
               ),
               validator: (v) {
-                if (v == null || (v != null && (v.length < 8 || v.length > 30))) {
-                  return 'Entre 8 i 30 caràcters.';
+                if (v == null || (v != null && (v.length < 7 || v.length > 25))) {
+                  return 'Entre 7 i 25 caràcters.';
                 }
                 return null;
               },
@@ -113,6 +150,7 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
 
             const SizedBox(height: 12),
             TextFormField(
+              initialValue: _savedCodi,
               keyboardType: TextInputType.number,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
@@ -121,7 +159,7 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
               decoration: const InputDecoration(
                 labelText: 'Tèlefon',
                 border: OutlineInputBorder(),
-                prefixText: '# ',
+                prefixText: '+34 ',
               ),
               validator: (v) {
                 if (v != null && v.length < 9) {
@@ -136,8 +174,8 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
 
            const SizedBox(height: 16),
             FormField<String>(
-              initialValue: null, 
-              validator: (v) => v == null ? 'Tria una regió.' : null,
+              initialValue: _savedIdioma.isEmpty ? null : _savedIdioma,
+              validator: (v) => v == null ? 'Tria un idioma.' : null,
               builder: (state) {
                 return InputDecorator(
                   decoration: InputDecoration(
@@ -159,13 +197,13 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
                   ),
                 );
               },
-              onSaved: (v) => _savedRegio = v ?? '',
+              onSaved: (v) => _savedIdioma = v ?? '',
             ),
 
 
             const SizedBox(height: 12),
             FormField<bool>(
-              initialValue: false,
+              initialValue: _savedInfo,
               builder: (state) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,6 +228,7 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
                   ],
                 );
               },
+               onSaved: (v) => _savedInfo = v ?? false,
             ),
 
             const SizedBox(height: 20),
@@ -209,6 +248,7 @@ class _FormValidationScreenState extends State<FormValidationScreen> {
               ),
             ],
           ],
+          ),
         ),
       ),
     );
